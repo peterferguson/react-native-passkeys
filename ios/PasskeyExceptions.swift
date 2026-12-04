@@ -6,6 +6,12 @@ internal class NotConfiguredException: Exception {
   }
 }
 
+internal class NoCredentialsException: Exception {
+  override var reason: String {
+    "No passkey for this account is available on this device"
+  }
+}
+
 internal class PendingPasskeyRequestException: Exception {
   override var reason: String {
     "There is already a pending passkey request"

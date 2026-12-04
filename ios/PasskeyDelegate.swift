@@ -18,10 +18,17 @@ class PasskeyDelegate: NSObject, ASAuthorizationControllerDelegate,
 
     // Perform the authorization request for a given ASAuthorizationController instance
     @available(iOS 15.0, *)
-    func performAuthForController(controller: ASAuthorizationController) {
+    func performAuthForController(
+        controller: ASAuthorizationController,
+        preferImmediatelyAvailableCredentials: Bool = false
+    ) {
         controller.delegate = self
         controller.presentationContextProvider = self
-        controller.performRequests()
+        if preferImmediatelyAvailableCredentials, #available(iOS 16.0, *) {
+            controller.performRequests(options: .preferImmediatelyAvailableCredentials)
+        } else {
+            controller.performRequests()
+        }
     }
 
     @available(iOS 13.0, *)

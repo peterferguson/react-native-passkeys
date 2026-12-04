@@ -85,6 +85,11 @@ class PublicKeyCredentialRequestOptions: Record {
 
     @Field
     var extensions: AuthenticationExtensionsClientInputs? = null
+
+    // Transient keeps it out of the WebAuthn JSON that Gson builds.
+    @Field
+    @Transient
+    var preferImmediatelyAvailableCredentials: Boolean? = null
 }
 
 class PublicKeyCredentialRpEntity: Record {

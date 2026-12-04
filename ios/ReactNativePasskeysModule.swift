@@ -41,16 +41,22 @@ final public class ReactNativePasskeysModule: Module, PasskeyResultHandler {
                 throw InvalidChallengeException()
             }
 
-            let crossPlatformKeyAssertionRequest = prepareCrossPlatformAssertionRequest(
-                challenge: challengeData, request: request)
             let platformKeyAssertionRequest = try preparePlatformAssertionRequest(
                 challenge: challengeData, request: request)
+            let immediateOnly = request.preferImmediatelyAvailableCredentials == true
 
-            let authController = ASAuthorizationController(authorizationRequests: [
-                platformKeyAssertionRequest, crossPlatformKeyAssertionRequest,
-            ])
+            // Immediate-only requests skip security keys, which always show the system sheet.
+            var authorizationRequests: [ASAuthorizationRequest] = [platformKeyAssertionRequest]
+            if !immediateOnly {
+                authorizationRequests.append(
+                    prepareCrossPlatformAssertionRequest(challenge: challengeData, request: request))
+            }
 
-            passkeyDelegate.performAuthForController(controller: authController)
+            let authController = ASAuthorizationController(
+                authorizationRequests: authorizationRequests)
+
+            passkeyDelegate.performAuthForController(
+                controller: authController, preferImmediatelyAvailableCredentials: immediateOnly)
         }.runOnQueue(.main)
 
         AsyncFunction("create") {
@@ -441,6 +447,10 @@ func handleASAuthorizationError(errorCode: Int, localizedDescription: String = "
     case 4004:
         return NotConfiguredException(
             name: "NotConfiguredException", description: localizedDescription)
+    // ASAuthorizationError.notInteractive: an immediate-only request found no local credential.
+    case 1005:
+        return NoCredentialsException(
+            name: "NoCredentialsException", description: localizedDescription)
     default:
         return UnknownException(name: "UnknownException", description: localizedDescription)
     }

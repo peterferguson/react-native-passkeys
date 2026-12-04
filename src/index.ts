@@ -46,6 +46,8 @@ export async function get(
 			largeBlob?: AuthenticationExtensionsLargeBlobInputs;
 			prf?: AuthenticationExtensionsPRFInputs;
 		};
+		// Fail instead of showing the system fallback sheet when this device has no matching passkey.
+		preferImmediatelyAvailableCredentials?: boolean;
 	},
 ): Promise<AuthenticationResponseJSON | null> {
 	return await ReactNativePasskeysModule.get(request);
