@@ -76,7 +76,11 @@ class ReactNativePasskeysModule : Module() {
                 CredentialManager.create(appContext.reactContext?.applicationContext!!)
             val json = Gson().toJson(request)
             val getCredentialRequest =
-                GetCredentialRequest(listOf(GetPublicKeyCredentialOption(json)))
+                GetCredentialRequest(
+                    listOf(GetPublicKeyCredentialOption(json)),
+                    preferImmediatelyAvailableCredentials =
+                        request.preferImmediatelyAvailableCredentials == true
+                )
 
             mainScope.launch {
                 try {

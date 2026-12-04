@@ -103,12 +103,13 @@ export default {
 	async get({
 		mediation,
 		signal,
+		// Native only: browsers have no equivalent request option.
+		preferImmediatelyAvailableCredentials: _preferImmediatelyAvailableCredentials,
 		...request
 	}: PublicKeyCredentialRequestOptionsJSON &
-		Pick<
-			CredentialRequestOptions,
-			"mediation" | "signal"
-		>): Promise<AuthenticationResponseJSON | null> {
+		Pick<CredentialRequestOptions, "mediation" | "signal"> & {
+			preferImmediatelyAvailableCredentials?: boolean;
+		}): Promise<AuthenticationResponseJSON | null> {
 		const credential = (await navigator.credentials.get({
 			mediation,
 			signal,

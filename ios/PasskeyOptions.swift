@@ -57,4 +57,7 @@ internal struct PublicKeyCredentialRequestOptions: Record {
 
     @Field
     var extensions: AuthenticationExtensionsClientInputs?
+
+    @Field
+    var preferImmediatelyAvailableCredentials: Bool?
 }
